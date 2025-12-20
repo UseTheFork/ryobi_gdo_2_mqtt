@@ -3,7 +3,6 @@
     systems.url = "github:nix-systems/default-linux";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    byte.url = "/home/sincore/source/byte";
   };
 
   outputs =
@@ -45,8 +44,6 @@
                   pkgs.alejandra # Nix
                   pkgs.yamlfmt # YAML
                   pkgs.keep-sorted # General Sorting tool
-
-                  inputs'.byte.packages.default
                 ];
               };
             };
