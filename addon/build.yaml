@@ -1,7 +1,7 @@
 labels:
   org.opencontainers.image.title: "Home Assistant Add-on: Ryobi GDO to MQTT Bridge"
   org.opencontainers.image.description: "Acts as a bridge between Ryobi GDO devices and Home Assistant, via the Home Assistant MQTT Integration."
-  org.opencontainers.image.source: "https://github.com/UseTheFork/ryobi_gdo_2_mqtt"
+  org.opencontainers.image.source: "https://github.com/usethefork/ryobi_gdo_2_mqtt"
   org.opencontainers.image.licenses: "MIT"
 
 # We need to specify these explicitly otherwise :latest will be
@@ -18,7 +18,7 @@ cosign:
   # The identity is *our* identity that we use to sign this image.
   # It is used to verify the safety of reusing the cache
   # todo: if merged upstream, change identity
-  identity: https://github.com/UseTheFork/ryobi_gdo_2_mqtt/.*
+  identity: https://github.com/usethefork/ryobi_gdo_2_mqtt/.*
   # The base_identity is the identity of the base images specified
   # by the build_from section above
   base_identity: https://github.com/home-assistant/docker-base/.*
