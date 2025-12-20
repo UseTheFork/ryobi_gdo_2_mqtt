@@ -19,7 +19,7 @@ on:
       - ".dockerignore"
 
 env:
-  IMAGE: ghcr.io/UseTheFork/ryobi_gdo_2_mqtt
+  IMAGE: ghcr.io/usethefork/ryobi_gdo_2_mqtt
 
 jobs:
   build:
