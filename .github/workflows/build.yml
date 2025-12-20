@@ -33,6 +33,11 @@ jobs:
     permissions:
       contents: read
       packages: write
+    services:
+      mosquitto:
+        image: eclipse-mosquitto:latest
+        ports:
+          - 1883:1883
     steps:
       - uses: actions/checkout@v6
       - name: Docker meta
@@ -64,6 +69,22 @@ jobs:
           file: Dockerfile
           platforms: ${{ matrix.platform }}
           push: false
+      - name: Run pytest tests
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          docker run --rm \
+            --network host \
+            --workdir /app \
+            --entrypoint "" \
+            -e RYOBI_MQTT_HOST=localhost \
+            -e RYOBI_MQTT_PORT=1883 \
+            -e RYOBI_EMAIL=test@example.com \
+            -e RYOBI_PASSWORD=testpass \
+            ${{ env.IMAGE }}:test-${{ matrix.platform }} \
+            sh -c "uv run --all-groups pytest"
+        env:
+          CI: true
+        timeout-minutes: 10
       - name: Build and push by digest
         if: ${{ github.event_name != 'pull_request' }}
         id: build
@@ -75,6 +96,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           push: ${{ github.event_name != 'pull_request' }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+      - name: Run pytest tests
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          docker run --rm \
+            --network host \
+            --workdir /app \
+            --entrypoint "" \
+            -e RYOBI_MQTT_HOST=localhost \
+            -e RYOBI_MQTT_PORT=1883 \
+            -e RYOBI_EMAIL=test@example.com \
+            -e RYOBI_PASSWORD=testpass \
+            ${{ env.IMAGE }}@${{ steps.build.outputs.digest }} \ 
+            sh -c "uv run --all-groups pytest"
+        env:
+          CI: true
+        timeout-minutes: 10
       - name: Export digest
         if: ${{ github.event_name != 'pull_request' }}
         id: digest
