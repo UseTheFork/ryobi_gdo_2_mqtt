@@ -13,14 +13,14 @@ If images are not yet published for your architecture, Home Assistant will build
 
 ## Configuration
 
-| Option          | Default | Notes |
-| --------------- | ------- | ----- |
-| `ryobi_email`   | -       | Required. Ryobi account email address. |
-| `ryobi_password`| -       | Required. Ryobi account password. |
-| `mqtt_host`     | ""      | MQTT broker host. Leave blank to use the Home Assistant MQTT integration values. |
-| `mqtt_port`     | 1883    | MQTT broker port. |
-| `mqtt_username` | ""      | MQTT username if your broker requires it. |
-| `mqtt_password` | ""      | MQTT password if your broker requires it. |
-| `log_level`     | INFO    | One of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`. |
+| Option           | Default | Notes                                                                            |
+| ---------------- | ------- | -------------------------------------------------------------------------------- |
+| `ryobi_email`    | -       | Required. Ryobi account email address.                                           |
+| `ryobi_password` | -       | Required. Ryobi account password.                                                |
+| `mqtt_host`      | ""      | MQTT broker host. Leave blank to use the Home Assistant MQTT integration values. |
+| `mqtt_port`      | 1883    | MQTT broker port.                                                                |
+| `mqtt_username`  | ""      | MQTT username if your broker requires it.                                        |
+| `mqtt_password`  | ""      | MQTT password if your broker requires it.                                        |
+| `log_level`      | INFO    | One of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.                          |
 
 The add-on will automatically pull MQTT host/port/user/password from the Home Assistant MQTT integration if it is configured and the explicit options are left blank.

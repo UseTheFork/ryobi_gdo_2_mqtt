@@ -1,0 +1,30 @@
+name: PR
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run tests
+        run: nix develop --command uv run --frozen --all-extras pytest src/tests/ -v
+
+      - name: Check Ruff Lint
+        run: nix develop --command uv run --frozen --all-extras ruff check .
+
+      - name: Check Ruff Format
+        run: nix develop --command uv run --frozen --all-extras ruff format --check .
+
+      - name: Check Prettier
+        run: nix develop --command prettier --check "**/*.{yml,yaml,md}"

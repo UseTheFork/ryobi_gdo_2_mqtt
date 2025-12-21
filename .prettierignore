@@ -1,6 +1,8 @@
 vendor
 node_modules
-bu
 .direnv
-.aider
-ziggy.js
+.venv
+venv
+.ruff_cache
+.pytest_cache
+addon/CHANGELOG.md
