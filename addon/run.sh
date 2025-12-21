@@ -61,4 +61,5 @@ bashio::log.info "Starting Ryobi GDO to MQTT bridge"
 env | grep RYOBI_ | grep -v PASSWORD | sed 's/^/  /'
 
 cd /app
-exec uv run ryobi-gdo-2-mqtt
+exec /app/.venv/bin/python -m ryobi_gdo_2_mqtt 
+

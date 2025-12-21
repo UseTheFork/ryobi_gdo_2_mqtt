@@ -10,3 +10,4 @@ COPY --from=ryobi_app /app /app
                                                                                                      
 ENV PATH="/usr/local/bin:${PATH}"                                                                    
 CMD [ "/run.sh" ] 
+

@@ -1,7 +1,7 @@
 #################################################################################################### 
 ## Builder
 #################################################################################################### 
-FROM --platform=$BUILDPLATFORM python:3.13-slim AS builder
+FROM python:3.13-alpine AS builder
 
 # Create non-root user
 RUN adduser \
@@ -31,7 +31,7 @@ RUN mkdir -p /data
 #################################################################################################### 
 ## Final image
 #################################################################################################### 
-FROM python:3.13-slim
+FROM python:3.13-alpine
 
 # Import user from builder
 COPY --from=builder /etc/passwd /etc/passwd
@@ -51,11 +51,11 @@ USER ryobi:ryobi
 
 # Set environment variables
 ENV \
-    PATH=/app:/usr/local/bin:$PATH \
+    PATH=/app/.venv/bin:$PATH \
     XDG_CACHE_HOME=/data
 
 # Declare volume
 VOLUME /data
 
 # Run the application
-CMD ["uv", "run", "ryobi-gdo-2-mqtt"]
+CMD ["/app/.venv/bin/python", "-m", "ryobi_gdo_2_mqtt"]
