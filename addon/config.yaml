@@ -1,5 +1,5 @@
 name: Ryobi GDO to MQTT Bridge
-version: "2025.12.21-5fc48020"
+version: "2025.12.21-f61bc1ed"
 slug: ryobi_gdo2mqtt
 description: Control Ryobi GDO Devices
 url: https://github.com/usethefork/ryobi_gdo_2_mqtt
