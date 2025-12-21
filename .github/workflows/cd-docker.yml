@@ -21,16 +21,15 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       # 3. Extract metadata
-      - name: Extract metadata
+      - name: Docker meta
         id: meta
-        run: |
-          # Extract version from tag or use SHORT_SHA as fallback
-          if [[ $GITHUB_REF == refs/tags/* ]]; then
-            VERSION=${GITHUB_REF#refs/tags/}
-          else
-            VERSION=${GITHUB_SHA::7}
-          fi
-          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/main' }}
+            type=ref,event=tag,enable=${{ github.ref_type == 'tag' }}
 
       # 4. Login to GHCR (to pull the source image)
       - name: Log in to GHCR
@@ -51,11 +50,10 @@ jobs:
       - name: Retag and push to Docker Hub
         run: |
           docker buildx imagetools create \
-            -t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKERHUB_PROJECT_NAME }}:latest \
-            -t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKERHUB_PROJECT_NAME }}:${{ steps.meta.outputs.VERSION }} \
-            ${{ env.IMAGE }}:${{ steps.meta.outputs.VERSION }}
+            $(jq -cr '.tags | map("-t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKERHUB_PROJECT_NAME }}:" + (. | split(":")[1])) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
 
       # 7. Inspect Docker Hub image
       - name: Inspect Docker Hub image
         run: |
-          docker buildx imagetools inspect ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKERHUB_PROJECT_NAME }}:${{ steps.meta.outputs.VERSION }}
+          docker buildx imagetools inspect ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKERHUB_PROJECT_NAME }}:${{ steps.meta.outputs.version }}

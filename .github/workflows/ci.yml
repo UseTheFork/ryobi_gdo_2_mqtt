@@ -15,8 +15,7 @@ on:
       - 'addon/**'
       - 'pyproject.toml'
       - 'uv.lock'
-      - '.github/workflows/ci.yml'
-      - '.github/workflows/cd.yml'
+      - '.github/workflows/**'
       - 'Dockerfile'
       - '.dockerignore'
 

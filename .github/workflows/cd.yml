@@ -127,10 +127,17 @@ jobs:
           docker buildx imagetools inspect ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
 
   docker-hub:
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
     needs:
       - merge
     uses: ./.github/workflows/cd-docker.yml
+    secrets: inherit
+
+  release:
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+    needs:
+      - merge
+    uses: ./.github/workflows/cd-release.yml
     secrets: inherit
 
   addon:
