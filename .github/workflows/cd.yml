@@ -7,11 +7,7 @@ env:
   IMAGE: ghcr.io/usethefork/ryobi_gdo_2_mqtt
 
 jobs:
-  ci:
-    uses: ./.github/workflows/ci.yml
-
   build:
-    needs: ci
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
