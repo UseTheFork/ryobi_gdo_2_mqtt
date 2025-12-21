@@ -41,7 +41,7 @@ WORKDIR /app
 
 # Copy uv and application from builder
 COPY --from=builder /usr/local/bin/uv /usr/local/bin/uv
-COPY --from=builder /app /app
+COPY --from=builder --chown=ryobi:ryobi /app /app
 
 # Copy and set ownership of data directory
 COPY --from=builder --chown=ryobi:ryobi /data /data
