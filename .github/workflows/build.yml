@@ -81,7 +81,7 @@ jobs:
             -e RYOBI_EMAIL=test@example.com \
             -e RYOBI_PASSWORD=testpass \
             ${{ env.IMAGE }}:test-${{ matrix.platform }} \
-            sh -c "uv run --all-groups pytest"
+            sh -c "uv run --all-groups --no-cov pytest"
         env:
           CI: true
         timeout-minutes: 10
@@ -108,7 +108,7 @@ jobs:
             -e RYOBI_EMAIL=test@example.com \
             -e RYOBI_PASSWORD=testpass \
             ${{ env.IMAGE }}@${{ steps.build.outputs.digest }} \
-            sh -c "uv run --all-groups pytest"
+            sh -c "uv run --all-groups --no-cov pytest"
         env:
           CI: true
         timeout-minutes: 10
