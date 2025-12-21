@@ -32,7 +32,7 @@ bottom left of the screen. Scroll down and turn on "Advanced Mode"
 so that you will be able to see Ryobi GDO 2 MQTT in the list of Add-Ons
 when we get to that point.
 
-![image](https://raw.github.com/usethefork/ryobi_gdo_2_mqtt/docs/assets/294050951-444c399d-0a91-41bf-804e-efcbabe17635.png)
+![image](https://raw.githubusercontent.com/UseTheFork/ryobi_gdo_2_mqtt/refs/heads/main/docs/assets/294050951-444c399d-0a91-41bf-804e-efcbabe17635.png)
 
 ### Set up MQTT
 
@@ -50,24 +50,24 @@ when we get to that point.
 2. Click on the "Adds-On Store" button in the bottom right corner
 3. Look for the 3 vertically stacked dots in the top right corner:
 
-![image](https://raw.github.com/usethefork/ryobi_gdo_2_mqtt/docs/assets/294050541-c425615b-d7be-4ff2-a0d9-c8b7cfb8b63e.png)
+![image](https://raw.githubusercontent.com/UseTheFork/ryobi_gdo_2_mqtt/refs/heads/main/docs/assets/294050541-c425615b-d7be-4ff2-a0d9-c8b7cfb8b63e.png)
 
 4. Click on "Repositories"
 5. Enter `https://github.com/usethefork/ryobi_gdo_2_mqtt` and click "Add"
 6. You should see:
 
-![image](https://raw.github.com/usethefork/ryobi_gdo_2_mqtt/docs/assets/294050718-a2603e2d-dec1-4711-8d94-c957bf4a7a01.png)
+![image](https://raw.githubusercontent.com/UseTheFork/ryobi_gdo_2_mqtt/refs/heads/main/docs/assets/294050718-a2603e2d-dec1-4711-8d94-c957bf4a7a01.png)
 
 7. Click "close"
 8. You should now see:
 
-![image](https://raw.github.com/usethefork/ryobi_gdo_2_mqtt/docs/assets/294051163-4e70f5e4-d54e-4e95-94db-b1d4a562eab1.png)
+![image](https://raw.githubusercontent.com/UseTheFork/ryobi_gdo_2_mqtt/refs/heads/main/docs/assets/294051163-4e70f5e4-d54e-4e95-94db-b1d4a562eab1.png)
 
 9. Click on it
 10. Click "install"
 11. At the top of the screen is a "Configuration" tab, click it
 
-![image](https://raw.github.com/usethefork/ryobi_gdo_2_mqtt/docs/assets/294051303-fd2953b5-a576-4ab4-a903-0330a749ae97.png)
+![image](https://raw.githubusercontent.com/UseTheFork/ryobi_gdo_2_mqtt/refs/heads/main/docs/assets/294051303-fd2953b5-a576-4ab4-a903-0330a749ae97.png)
 
 12. Check the "Show unused optional configuration options" option
 13. Fill out at least the first three options; the govee email, password and api key
