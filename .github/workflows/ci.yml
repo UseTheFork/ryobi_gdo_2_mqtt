@@ -24,16 +24,21 @@ jobs:
     name: Lint and Format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v6
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
         with:
-          enable-cache: true
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Lint
-        run: uv run --frozen --all-extras ruff check .
+      - name: Check Ruff Lint
+        run: nix develop --command uv run --frozen --all-extras ruff check .
 
-      - name: Format check
-        run: uv run --frozen --all-extras ruff format --check .
+      - name: Check Ruff Format
+        run: nix develop --command uv run --frozen --all-extras ruff format --check .
+
+      - name: Check Prettier
+        run: nix develop --command prettier --check "**/*.{yml,yaml,md}"
 
   test:
     name: Run Tests
@@ -52,13 +57,13 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v6
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
         with:
-          enable-cache: true
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run tests
-        run: uv run --frozen --all-extras pytest src/tests/ -v --cov=src/ryobi_gdo_2_mqtt --cov-report=xml
+        run: nix develop --command uv run --frozen --all-extras pytest src/tests/ -v --cov=src/ryobi_gdo_2_mqtt --cov-report=xml
 
       - name: Upload coverage
         uses: codecov/codecov-action@v4
