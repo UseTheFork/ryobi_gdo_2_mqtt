@@ -39,9 +39,9 @@ when we get to that point.
 1. Go to the Add-Ons section of the settings: https://my.home-assistant.io/redirect/supervisor
 2. Click on the "Adds-On Store" button in the bottom right corner
 3. Look for the "Mosquitto Broker"
-   - Click on it
-   - Install it
-   - Start it
+    - Click on it
+    - Install it
+    - Start it
 4. Go to "Settings", then "Devices & Services" and you should see a tile offering to enable the MQTT integration. Click on it and enable it.
 
 ### Now Install Ryobi GDO 2 MQTT
