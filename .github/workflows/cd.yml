@@ -1,23 +1,7 @@
 name: Continuous Deployment
 
 on:
-  pull_request:
-    branches:
-      - main
-  push:
-    tags:
-      - "20*"
-    branches:
-      - main
-    paths:
-      - "**/*.py"
-      - "addon/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/cd.yml"
-      - "Dockerfile"
-      - ".dockerignore"
+  workflow_call: 
 
 env:
   IMAGE: ghcr.io/usethefork/ryobi_gdo_2_mqtt
@@ -141,6 +125,14 @@ jobs:
       - name: Inspect image
         run: |
           docker buildx imagetools inspect ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
+
+  docker-hub:
+    if: ${{ github.event_name != 'pull_request' }}
+    needs:
+      - merge
+    uses: ./.github/workflows/cd-docker.yml
+    secrets: inherit
+
   addon:
     if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
@@ -168,7 +160,6 @@ jobs:
             --aarch64 \
             --cosign \
             --target /data/addon
-
   test-addon:
     if: ${{ ! ( github.event_name == 'push' && github.ref_type == 'tag' ) }}
     runs-on: ubuntu-latest

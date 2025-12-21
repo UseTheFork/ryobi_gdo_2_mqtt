@@ -1,0 +1,6 @@
+vendor
+node_modules
+bu
+.direnv
+.aider
+ziggy.js

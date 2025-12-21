@@ -42,7 +42,7 @@
 
                   # Tools / Formaters Linters etc
                   pkgs.alejandra # Nix
-                  pkgs.yamlfmt # YAML
+                  pkgs.prettier # YAML / Markdown etc
                   pkgs.keep-sorted # General Sorting tool
                 ];
               };

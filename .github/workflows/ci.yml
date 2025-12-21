@@ -7,14 +7,19 @@ on:
     branches:
       - main
   push:
+    tags:
+      - "20*"
     branches:
       - main
     paths:
       - "**/*.py"
+      - "addon/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/test.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/cd.yml"
       - "Dockerfile"
+      - ".dockerignore"
 
 jobs:
   ruff:
@@ -63,3 +68,8 @@ jobs:
         with:
           files: ./coverage.xml
 
+  cd:                                                                                                  
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/20'))
+    needs: [ruff, test]
+    uses: ./.github/workflows/cd.yml
+    secrets: inherit 
