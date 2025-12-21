@@ -1,4 +1,3 @@
-
 name: Continuous Integration
 
 on:
@@ -8,25 +7,24 @@ on:
       - main
   push:
     tags:
-      - "20*"
+      - '20*'
     branches:
       - main
     paths:
-      - "**/*.py"
-      - "addon/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/cd.yml"
-      - "Dockerfile"
-      - ".dockerignore"
+      - '**/*.py'
+      - 'addon/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/cd.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
 
 jobs:
   ruff:
     name: Lint and Format
     runs-on: ubuntu-latest
     steps:
-
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
         with:
@@ -68,8 +66,8 @@ jobs:
         with:
           files: ./coverage.xml
 
-  cd:                                                                                                  
+  cd:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/20'))
     needs: [ruff, test]
     uses: ./.github/workflows/cd.yml
-    secrets: inherit 
+    secrets: inherit

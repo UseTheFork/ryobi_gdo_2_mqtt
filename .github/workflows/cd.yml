@@ -1,7 +1,7 @@
 name: Continuous Deployment
 
 on:
-  workflow_call: 
+  workflow_call:
 
 env:
   IMAGE: ghcr.io/usethefork/ryobi_gdo_2_mqtt
