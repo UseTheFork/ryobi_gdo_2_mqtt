@@ -5,11 +5,8 @@ description: Control Ryobi GDO Devices
 url: https://github.com/usethefork/ryobi_gdo_2_mqtt
 image: ghcr.io/usethefork/ryobi_gdo_2_mqtt-{arch}
 arch:
-    - amd64
-    - aarch64
-    - armv7
-    - armhf
-    - i386
+  - amd64
+  - aarch64
 init: false
 startup: services
 boot: auto
