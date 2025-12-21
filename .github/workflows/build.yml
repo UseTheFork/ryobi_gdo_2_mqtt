@@ -107,7 +107,7 @@ jobs:
             -e RYOBI_MQTT_PORT=1883 \
             -e RYOBI_EMAIL=test@example.com \
             -e RYOBI_PASSWORD=testpass \
-            ${{ env.IMAGE }}@${{ steps.build.outputs.digest }} \ 
+            ${{ env.IMAGE }}@${{ steps.build.outputs.digest }} \
             sh -c "uv run --all-groups pytest"
         env:
           CI: true
