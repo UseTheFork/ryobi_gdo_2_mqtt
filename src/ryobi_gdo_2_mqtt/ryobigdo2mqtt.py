@@ -232,25 +232,6 @@ class RyobiGDO2MQTT:
         """Initialize the service."""
         self.resource_manager = ResourceManager()
 
-    async def __aenter__(self):
-        """Enter async context manager."""
-        return self
-
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
-        """Exit async context manager and cleanup resources."""
-        await self.resource_manager.cleanup()
-
-    def __call__(self, settings: Settings) -> None:
-        """Start the RyobiGDO 2 MQTT service."""
-        try:
-            asyncio.run(self._run(settings))
-        except KeyboardInterrupt:
-            log.info("Received shutdown signal")
-        except Exception as ex:
-            log.critical("Unhandled exception occurred, exiting")
-            log.exception(ex)
-            sys.exit(1)
-
     async def _run(self, settings: Settings) -> None:
         """Run the main async logic."""
         # Bootstrap application
@@ -290,6 +271,25 @@ class RyobiGDO2MQTT:
 
             # Run main service loop
             await runner.run()
+
+    def __call__(self, settings: Settings) -> None:
+        """Start the RyobiGDO 2 MQTT service."""
+        try:
+            asyncio.run(self._run(settings))
+        except KeyboardInterrupt:
+            log.info("Received shutdown signal")
+        except Exception as ex:
+            log.critical("Unhandled exception occurred, exiting")
+            log.exception(ex)
+            sys.exit(1)
+
+    async def __aenter__(self):
+        """Enter async context manager."""
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Exit async context manager and cleanup resources."""
+        await self.resource_manager.cleanup()
 
 
 ryobi_gdo2_mqtt = RyobiGDO2MQTT()

@@ -239,81 +239,6 @@ class CommandHandler:
 class RyobiDevice:
     """Represents a Ryobi garage door opener with MQTT entities."""
 
-    def __init__(
-        self,
-        device_id: str,
-        device_name: str,
-        mqtt_settings: MQTTSettings.MQTT,
-        websocket,
-        api_client,
-        loop: asyncio.AbstractEventLoop,
-    ):
-        """Initialize a Ryobi device with MQTT entities.
-
-        Args:
-            device_id: Ryobi device ID
-            device_name: Human-readable device name
-            mqtt_settings: MQTT connection settings
-            websocket: WebSocket connection for sending commands
-            api_client: API client for getting module information
-            loop: Event loop for scheduling coroutines
-        """
-        self.device_id = device_id
-        self.device_name = device_name
-        self.websocket = websocket
-        self.api_client = api_client
-        self.loop = loop
-        self._pending_tasks: set[asyncio.Task] = set()
-        self._pending_futures: set[Future] = set()
-
-        # Create HA device info
-        self.device_info = DeviceInfo(
-            name=device_name,
-            identifiers=device_id,
-            manufacturer="Ryobi",
-            model="Garage Door Opener",
-        )
-
-        # Create command handler
-        self.command_handler = CommandHandler(self)
-
-        # Create entities using factory
-        self.cover = EntityFactory.create_cover(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_door_command
-        )
-        self.light = EntityFactory.create_switch(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_light_command, "light"
-        )
-        self.battery_sensor = EntityFactory.create_binary_sensor(
-            device_id, device_name, self.device_info, mqtt_settings, "battery"
-        )
-        self.motion_sensor = EntityFactory.create_binary_sensor(
-            device_id, device_name, self.device_info, mqtt_settings, "motion"
-        )
-        self.wifi_sensor = EntityFactory.create_sensor(
-            device_id, device_name, self.device_info, mqtt_settings, "wifi", "signal_strength", "dBm"
-        )
-        self.vacation_switch = EntityFactory.create_switch(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_vacation_command, "vacation"
-        )
-        self.park_assist_switch = EntityFactory.create_switch(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_park_assist_command, "park_assist"
-        )
-        self.inflator_switch = EntityFactory.create_switch(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_inflator_command, "inflator"
-        )
-        self.bt_speaker_switch = EntityFactory.create_switch(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_bt_speaker_command, "bt_speaker"
-        )
-        self.fan_number = EntityFactory.create_number(
-            device_id, device_name, self.device_info, mqtt_settings, self._handle_fan_command, "fan"
-        )
-
-        # Initialize states
-        self.cover.closed()  # Makes it discoverable
-        self.light.off()
-        self.vacation_switch.off()
-
     def _handle_door_command(self, client: Client, user_data, message: MQTTMessage):
         """Handle door commands from Home Assistant."""
         payload = message.payload.decode()
@@ -400,6 +325,81 @@ class RyobiDevice:
 
         self.command_handler.send_command("fan", speed)
         self.fan_number.set_value(speed)
+
+    def __init__(
+        self,
+        device_id: str,
+        device_name: str,
+        mqtt_settings: MQTTSettings.MQTT,
+        websocket,
+        api_client,
+        loop: asyncio.AbstractEventLoop,
+    ):
+        """Initialize a Ryobi device with MQTT entities.
+
+        Args:
+            device_id: Ryobi device ID
+            device_name: Human-readable device name
+            mqtt_settings: MQTT connection settings
+            websocket: WebSocket connection for sending commands
+            api_client: API client for getting module information
+            loop: Event loop for scheduling coroutines
+        """
+        self.device_id = device_id
+        self.device_name = device_name
+        self.websocket = websocket
+        self.api_client = api_client
+        self.loop = loop
+        self._pending_tasks: set[asyncio.Task] = set()
+        self._pending_futures: set[Future] = set()
+
+        # Create HA device info
+        self.device_info = DeviceInfo(
+            name=device_name,
+            identifiers=device_id,
+            manufacturer="Ryobi",
+            model="Garage Door Opener",
+        )
+
+        # Create command handler
+        self.command_handler = CommandHandler(self)
+
+        # Create entities using factory
+        self.cover = EntityFactory.create_cover(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_door_command
+        )
+        self.light = EntityFactory.create_switch(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_light_command, "light"
+        )
+        self.battery_sensor = EntityFactory.create_binary_sensor(
+            device_id, device_name, self.device_info, mqtt_settings, "battery"
+        )
+        self.motion_sensor = EntityFactory.create_binary_sensor(
+            device_id, device_name, self.device_info, mqtt_settings, "motion"
+        )
+        self.wifi_sensor = EntityFactory.create_sensor(
+            device_id, device_name, self.device_info, mqtt_settings, "wifi", "signal_strength", "dBm"
+        )
+        self.vacation_switch = EntityFactory.create_switch(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_vacation_command, "vacation"
+        )
+        self.park_assist_switch = EntityFactory.create_switch(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_park_assist_command, "park_assist"
+        )
+        self.inflator_switch = EntityFactory.create_switch(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_inflator_command, "inflator"
+        )
+        self.bt_speaker_switch = EntityFactory.create_switch(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_bt_speaker_command, "bt_speaker"
+        )
+        self.fan_number = EntityFactory.create_number(
+            device_id, device_name, self.device_info, mqtt_settings, self._handle_fan_command, "fan"
+        )
+
+        # Initialize states
+        self.cover.closed()  # Makes it discoverable
+        self.light.off()
+        self.vacation_switch.off()
 
     def update_door_state(self, state: str):
         """Update door state from WebSocket data.

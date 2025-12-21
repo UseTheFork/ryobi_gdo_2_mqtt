@@ -30,6 +30,38 @@ class RyobiApiClient:
         self.api_key = None
         self._device_modules: dict[str, dict[str, str]] = {}
 
+    async def _process_request(self, url: str, method: str, data: dict[str, str]) -> dict | None:
+        """Process HTTP requests.
+
+        Raises:
+            RyobiConnectionError: If connection fails or times out
+            RyobiInvalidResponseError: If response is not valid JSON or has error status
+        """
+        http_hethod = getattr(self.session, method)
+        log.debug("Connecting to %s using %s", url, method)
+        try:
+            async with http_hethod(url, data=data) as response:
+                rawReply = await response.text()
+                try:
+                    reply = json.loads(rawReply)
+                    if not isinstance(reply, dict):
+                        raise RyobiInvalidResponseError(f"Response is not a dictionary: {rawReply}")
+                except ValueError as e:
+                    log.warning("Reply was not in JSON format: %s", rawReply)
+                    raise RyobiInvalidResponseError(f"Invalid JSON response: {rawReply}") from e
+
+                if response.status in [404, 405, 500]:
+                    log.warning("HTTP Error: %s", rawReply)
+                    raise RyobiInvalidResponseError(f"HTTP error {response.status}: {rawReply}")
+
+                return reply
+        except (TimeoutError, ServerTimeoutError) as e:
+            log.error("Timeout connecting to %s", url)
+            raise RyobiConnectionError(f"Timeout connecting to {url}") from e
+        except ServerConnectionError as e:
+            log.error("Problem connecting to server at %s", url)
+            raise RyobiConnectionError(f"Connection error to {url}") from e
+
     async def get_api_key(self) -> bool:
         """Get api_key from Ryobi.
 
@@ -100,38 +132,6 @@ class RyobiApiClient:
             log.error("Exception while parsing Ryobi answer to get API key: %s", e)
             raise RyobiInvalidResponseError(f"Invalid login response format: {e}") from e
 
-    async def _process_request(self, url: str, method: str, data: dict[str, str]) -> dict | None:
-        """Process HTTP requests.
-
-        Raises:
-            RyobiConnectionError: If connection fails or times out
-            RyobiInvalidResponseError: If response is not valid JSON or has error status
-        """
-        http_hethod = getattr(self.session, method)
-        log.debug("Connecting to %s using %s", url, method)
-        try:
-            async with http_hethod(url, data=data) as response:
-                rawReply = await response.text()
-                try:
-                    reply = json.loads(rawReply)
-                    if not isinstance(reply, dict):
-                        raise RyobiInvalidResponseError(f"Response is not a dictionary: {rawReply}")
-                except ValueError as e:
-                    log.warning("Reply was not in JSON format: %s", rawReply)
-                    raise RyobiInvalidResponseError(f"Invalid JSON response: {rawReply}") from e
-
-                if response.status in [404, 405, 500]:
-                    log.warning("HTTP Error: %s", rawReply)
-                    raise RyobiInvalidResponseError(f"HTTP error {response.status}: {rawReply}")
-
-                return reply
-        except (TimeoutError, ServerTimeoutError) as e:
-            log.error("Timeout connecting to %s", url)
-            raise RyobiConnectionError(f"Timeout connecting to {url}") from e
-        except ServerConnectionError as e:
-            log.error("Problem connecting to server at %s", url)
-            raise RyobiConnectionError(f"Connection error to {url}") from e
-
     async def check_device_id(self) -> bool:
         """Check device_id from Ryobi.
 
@@ -178,6 +178,44 @@ class RyobiApiClient:
         for data in result:
             devices[data["varName"]] = data["metaData"]["name"]
         return devices
+
+    async def _index_modules(self, device_id: str, dtm: dict) -> bool:
+        """Index and add modules to dictionary for a specific device.
+
+        Args:
+            device_id: The device ID
+            dtm: Device type map from API response
+
+        Returns:
+            True if successful
+
+        Raises:
+            RyobiInvalidResponseError: If module parsing fails
+        """
+        # Known modules
+        module_list = [
+            "garageDoor",
+            "backupCharger",
+            "garageLight",
+            "wifiModule",
+            "parkAssistLaser",
+            "inflator",
+            "btSpeaker",
+            "fan",
+        ]
+
+        frame = {}
+        try:
+            for key in dtm:
+                for module in module_list:
+                    if module in key:
+                        frame[module] = key
+        except Exception as err:
+            log.error("Problem parsing module list: %s", err)
+            raise RyobiInvalidResponseError(f"Failed to parse module list for {device_id}: {err}") from err
+
+        self._device_modules[device_id] = frame
+        return True
 
     async def update_device(self, device_id: str) -> DeviceData | None:
         """Update device status and parse modules.
@@ -252,44 +290,6 @@ class RyobiApiClient:
         except KeyError as error:
             log.error("Exception while parsing device update: %s", error)
             raise RyobiInvalidResponseError(f"Invalid device data format for {device_id}: {error}") from error
-
-    async def _index_modules(self, device_id: str, dtm: dict) -> bool:
-        """Index and add modules to dictionary for a specific device.
-
-        Args:
-            device_id: The device ID
-            dtm: Device type map from API response
-
-        Returns:
-            True if successful
-
-        Raises:
-            RyobiInvalidResponseError: If module parsing fails
-        """
-        # Known modules
-        module_list = [
-            "garageDoor",
-            "backupCharger",
-            "garageLight",
-            "wifiModule",
-            "parkAssistLaser",
-            "inflator",
-            "btSpeaker",
-            "fan",
-        ]
-
-        frame = {}
-        try:
-            for key in dtm:
-                for module in module_list:
-                    if module in key:
-                        frame[module] = key
-        except Exception as err:
-            log.error("Problem parsing module list: %s", err)
-            raise RyobiInvalidResponseError(f"Failed to parse module list for {device_id}: {err}") from err
-
-        self._device_modules[device_id] = frame
-        return True
 
     def get_module(self, device_id: str, module: str) -> int | None:
         """Return module number for device.
