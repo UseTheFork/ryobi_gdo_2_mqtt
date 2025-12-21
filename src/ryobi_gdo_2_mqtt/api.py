@@ -57,11 +57,7 @@ class RyobiApiClient:
                 raise RyobiInvalidResponseError("Invalid login response: apiKey missing")
 
             meta_block = result_block.get("metaData") or {}
-            username_from_response = (
-                meta_block.get("userName")
-                or result_block.get("varName")
-                or self.username
-            )
+            username_from_response = meta_block.get("userName") or result_block.get("varName") or self.username
             wsk_attempts: list[WskAuthAttempt] = []
             for attempt in meta_block.get("wskAuthAttempts") or []:
                 if not isinstance(attempt, dict):

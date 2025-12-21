@@ -16,7 +16,13 @@ dependencies = [
 ryobi-gdo-2-mqtt = "ryobi_gdo_2_mqtt.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=9.0.1", "pytest-asyncio>=1.3.0", "pytest-cov>=7.0.0"]
+dev = [
+    "pytest>=9.0.1",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.14.10",
+    "ssort>=0.16.0",
+]
 
 
 [tool.ruff]

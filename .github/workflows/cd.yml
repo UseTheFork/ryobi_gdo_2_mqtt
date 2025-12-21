@@ -1,4 +1,4 @@
-name: Container Build
+name: Continuous Deployment
 
 on:
   pull_request:
@@ -14,8 +14,8 @@ on:
       - "addon/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/test.yml"
-      - ".github/workflows/build.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/cd.yml"
       - "Dockerfile"
       - ".dockerignore"
 
@@ -23,11 +23,11 @@ env:
   IMAGE: ghcr.io/usethefork/ryobi_gdo_2_mqtt
 
 jobs:
-  test:
-    uses: ./.github/workflows/test.yml
+  ci:
+    uses: ./.github/workflows/ci.yml
 
   build:
-    needs: test
+    needs: ci
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -1,0 +1,65 @@
+
+name: Continuous Integration
+
+on:
+  workflow_call:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/test.yml"
+      - "Dockerfile"
+
+jobs:
+  ruff:
+    name: Lint and Format
+    runs-on: ubuntu-latest
+    steps:
+
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Lint
+        run: uv run --frozen --all-extras ruff check .
+
+      - name: Format check
+        run: uv run --frozen --all-extras ruff format --check .
+
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    services:
+      mosquitto:
+        image: eclipse-mosquitto:latest
+        ports:
+          - 1883:1883
+    env:
+      RYOBI_MQTT_HOST: localhost
+      RYOBI_MQTT_PORT: 1883
+      RYOBI_EMAIL: test@example.com
+      RYOBI_PASSWORD: testpass
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Run tests
+        run: uv run --frozen --all-extras pytest src/tests/ -v --cov=src/ryobi_gdo_2_mqtt --cov-report=xml
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+
