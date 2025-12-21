@@ -54,6 +54,8 @@ The application can be configured via environment variables or command-line argu
 
 This work is heavily inspired by [catduckgnaf/ryobi_gdo](https://github.com/catduckgnaf/ryobi_gdo).
 
+The add-on structure, scripts, and CI/CD workflows are from [wez/govee2mqtt](https://github.com/wez/govee2mqtt).
+
 ## License
 
 MIT License - see LICENSE file for details
